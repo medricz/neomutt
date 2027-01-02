@@ -94,6 +94,7 @@
 #include "functions.h"
 #include "gui.h"
 #include "module_data.h"
+#include "reverse.h"
 #include "mutt_logging.h"
 
 /// Help Bar for the Alias dialog (address book)
@@ -489,7 +490,9 @@ done:
         break;
       }
     }
+    alias_reverse_delete(mod_data->reverse_aliases, avp->alias);
     alias_free(&avp->alias);
+    avp->alias = NULL;
   }
 
   ARRAY_FREE(&mdata.ava);
@@ -559,7 +562,9 @@ done:
           break;
         }
       }
+      alias_reverse_delete(mod_data->reverse_aliases, avp->alias);
       alias_free(&avp->alias);
+      avp->alias = NULL;
     }
   }
 
