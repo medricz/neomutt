@@ -93,6 +93,8 @@ static const struct MenuOpSeq AliasDefaultBindings[] = { /* map: alias */
   { OP_ALI_COMPOSE_MESSAGE,                "m" },
   { OP_ALI_DELETE_ALIAS,                   "d" },
   { OP_ALI_UNDELETE_ALIAS,                 "u" },
+  { OP_GDL_EXIT,                           "x" },
+  { OP_GDL_QUIT,                           "q" },
   { OP_GTG_TAG_PATTERN,                    "T" },
   { OP_GTG_TOGGLE_TAG,                     "<Space>" },
   { OP_GTG_UNTAG_PATTERN,                  "\024" },           // <Ctrl-T>
@@ -309,7 +311,7 @@ static int op_delete_alias(struct AliasFunctionData *fdata, const struct KeyEven
 }
 
 /**
- * op_quit - Save changes and exit this dialog - Implements ::alias_function_t - @ingroup alias_function_api
+ * op_quit - Leave this dialog - Implements ::alias_function_t - @ingroup alias_function_api
  *
  * This function handles:
  * - OP_GDL_EXIT

@@ -100,6 +100,7 @@
 /// Help Bar for the Alias dialog (address book)
 static const struct Mapping AliasHelp[] = {
   // clang-format off
+  { N_("Quit"),     OP_GDL_QUIT },
   { N_("Exit"),     OP_GDL_EXIT },
   { N_("Del"),      OP_ALI_DELETE_ALIAS },
   { N_("Undel"),    OP_ALI_UNDELETE_ALIAS },
@@ -328,6 +329,7 @@ static bool dlg_alias(struct AliasMenuData *mdata)
 
   if (op == OP_GDL_EXIT)
   {
+    // Discard the dialog's deletion marks rather than applying them on return.
     ARRAY_FOREACH(avp, &mdata->ava)
     {
       avp->is_deleted = false;
