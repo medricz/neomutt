@@ -1214,10 +1214,9 @@ struct Mailbox *dlg_index(struct MuttWindow *dlg, struct Mailbox *m_init)
 
       if (check == MX_STATUS_ERROR)
       {
-        if (buf_is_empty(&shared->mailbox->pathbuf))
+        if (shared->mailbox->opened == 0)
         {
           /* fatal error occurred */
-          mview_free(&shared->mailbox_view);
           menu_queue_redraw(priv->menu, MENU_REDRAW_FULL);
         }
 

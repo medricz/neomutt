@@ -121,10 +121,8 @@ static void mview_clean(struct MailboxView *mv)
     notify_observer_remove(mv->mailbox->notify, mview_mailbox_observer, mv);
 
   struct Notify *notify = mv->notify;
-  struct Mailbox *m = mv->mailbox;
   memset(mv, 0, sizeof(struct MailboxView));
   mv->notify = notify;
-  mv->mailbox = m;
 }
 
 /**

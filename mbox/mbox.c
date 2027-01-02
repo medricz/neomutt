@@ -962,8 +962,17 @@ static enum MxStatus mbox_mbox_check(struct Mailbox *m)
 
   if (!adata->fp)
   {
+    /* closing freed the Emails, but may have kept the counts */
+    mailbox_clear_emails(m);
     if (mbox_mbox_open(m) != MX_OPEN_OK)
+    {
+      /* otherwise, the next check takes the file for new mail */
+      mutt_file_fclose(&adata->fp);
       return MX_STATUS_ERROR;
+    }
+    /* an error had closed the mailbox, count it as open again */
+    if (m->opened == 0)
+      m->opened++;
     mailbox_changed(m, NT_MAILBOX_INVALID);
   }
   if (!adata->fp)
@@ -981,14 +990,20 @@ static enum MxStatus mbox_mbox_check(struct Mailbox *m)
       return MX_STATUS_OK;
     }
 
-    if (st.st_size == m->size)
+    struct stat st_open = { 0 };
+    if ((fstat(fileno(adata->fp), &st_open) != 0) ||
+        (st_open.st_ino != st.st_ino) || (st_open.st_dev != st.st_dev))
+    {
+      /* another file has taken the place of the open one */
+      modified = true;
+    }
+    else if (st.st_size == m->size)
     {
       /* the file was touched, but it is still the same length, so just exit */
       mutt_file_get_stat_timespec(&adata->mtime, &st, MUTT_STAT_MTIME);
       return MX_STATUS_OK;
     }
-
-    if (st.st_size > m->size)
+    else if (st.st_size > m->size)
     {
       /* lock the file if it isn't already */
       if (!adata->locked)

@@ -105,6 +105,10 @@ static void mailbox_check(struct Mailbox *m_cur, struct Mailbox *m_check,
           ((m_check->type == MUTT_UNKNOWN) &&
            ((m_check->type = mx_path_probe(mailbox_path(m_check))) <= 0)))
       {
+        /* an open mailbox needs its type to be checked, synced and closed */
+        if (m_check->opened > 0)
+          return;
+
         /* if the mailbox still doesn't exist, set the newly created flag to be
          * ready for when it does. */
         m_check->newly_created = true;

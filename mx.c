@@ -402,7 +402,8 @@ error:
  */
 void mx_fastclose_mailbox(struct Mailbox *m, bool keep_account)
 {
-  if (!m)
+  /* don't count below zero, or the next open leaves the count at zero */
+  if (!m || (m->opened == 0))
     return;
 
   m->opened--;
@@ -464,6 +465,10 @@ static enum MxStatus sync_mailbox(struct Mailbox *m)
   enum MxStatus rc = m->mx_ops->mbox_sync(m);
   if (rc != MX_STATUS_OK)
   {
+    /* a fatal error closes the mailbox, but keeps the counts */
+    if (m->opened == 0)
+      mailbox_clear_emails(m);
+
     mutt_debug(LL_DEBUG2, "mbox_sync returned: %d\n", rc);
     if ((rc == MX_STATUS_ERROR) && m->verbose)
     {
@@ -597,6 +602,10 @@ enum MxStatus mx_mbox_close(struct Mailbox *m)
 {
   if (!m)
     return MX_STATUS_ERROR;
+
+  /* a sync or an error has closed it already */
+  if (m->opened == 0)
+    return MX_STATUS_OK;
 
   const bool c_mail_check_recent = cs_subset_bool(NeoMutt->sub, "mail_check_recent");
   if (c_mail_check_recent && !m->peekonly)
@@ -1012,6 +1021,8 @@ enum MxStatus mx_mbox_sync(struct Mailbox *m)
     {
       unlink(mailbox_path(m));
       mx_fastclose_mailbox(m, false);
+      /* closing keeps the counts, but the mailbox is empty now */
+      mailbox_clear_emails(m);
       return MX_STATUS_OK;
     }
 
@@ -1129,6 +1140,11 @@ enum MxStatus mx_mbox_check(struct Mailbox *m)
   if ((rc == MX_STATUS_NEW_MAIL) || (rc == MX_STATUS_REOPENED))
   {
     mailbox_changed(m, NT_MAILBOX_INVALID);
+  }
+  else if ((rc == MX_STATUS_ERROR) && (m->opened == 0))
+  {
+    /* a fatal error closes the mailbox, but keeps the counts */
+    mailbox_clear_emails(m);
   }
 
   return rc;

@@ -2888,7 +2888,7 @@ static int op_quit(struct IndexFunctionData *fdata, const struct KeyEvent *event
     notify_send(fdata->n->notify, NT_GLOBAL, NT_GLOBAL_SHUTDOWN, NULL);
 
     enum MxStatus check = MX_STATUS_OK;
-    if (!shared->mailbox_view || ((check = mx_mbox_close(shared->mailbox)) == MX_STATUS_OK))
+    if (!shared->mailbox || ((check = mx_mbox_close(shared->mailbox)) == MX_STATUS_OK))
     {
       mview_free(&shared->mailbox_view);
       mailbox_free(&shared->mailbox);
