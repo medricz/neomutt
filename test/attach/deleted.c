@@ -42,6 +42,7 @@ void test_attach_deleted(void)
   struct Body group = { .type = TYPE_MULTIPART, .parts = &nested, .next = &sibling };
   struct Body root = { .type = TYPE_MULTIPART, .parts = &group };
   struct AttachCtx *actx = mutt_actx_new();
+  actx->email = &e;
   mutt_generate_recvattach_list(actx, &e, &root, NULL, -1, 0, false);
 
   group.deleted = true;
@@ -108,6 +109,56 @@ void test_attach_deleted(void)
   TEST_CHECK_NUM_EQ(changed, 0);
   TEST_CHECK_NUM_EQ(blocked, 1);
   ARRAY_FREE(&selected);
+
+  TEST_CASE("Exit restores the flags present on entry");
+  group.deleted = false;
+  nested.deleted = true;
+  leaf.deleted = false;
+  sibling.deleted = false;
+  e.attach_del = true;
+  e.changed = true;
+  attach_snapshot_deleted(actx);
+  ARRAY_ADD(&selected, group.aptr);
+  attach_apply_set_deleted(actx, &selected, true, NULL, NULL);
+  ARRAY_FREE(&selected);
+  sibling.deleted = true;
+
+  // Content-type edits can rebuild the attachment list.
+  mutt_actx_entries_free(actx);
+  mutt_generate_recvattach_list(actx, &e, &root, NULL, -1, 0, false);
+  attach_finish_deleted(actx, false);
+  TEST_CHECK(!group.deleted && nested.deleted && !leaf.deleted && !sibling.deleted);
+  TEST_CHECK(e.attach_del && e.changed);
+
+  TEST_CASE("Quit commits the current flags");
+  attach_snapshot_deleted(actx);
+  ARRAY_ADD(&selected, group.aptr);
+  attach_apply_set_deleted(actx, &selected, true, NULL, NULL);
+  ARRAY_FREE(&selected);
+  e.attach_del = false;
+  e.changed = false;
+  attach_finish_deleted(actx, true);
+  TEST_CHECK(group.deleted && nested.deleted && leaf.deleted);
+  TEST_CHECK(e.attach_del && e.changed);
+
+  TEST_CASE("Quit can clear previous pending deletions");
+  attach_snapshot_deleted(actx);
+  ARRAY_ADD(&selected, group.aptr);
+  attach_apply_set_deleted(actx, &selected, false, NULL, NULL);
+  ARRAY_FREE(&selected);
+  attach_finish_deleted(actx, true);
+  TEST_CHECK(!group.deleted && !nested.deleted && !leaf.deleted);
+  TEST_CHECK(!e.attach_del && e.changed);
+
+  TEST_CASE("Exit leaves an otherwise unchanged email unchanged");
+  e.changed = false;
+  attach_snapshot_deleted(actx);
+  ARRAY_ADD(&selected, group.aptr);
+  attach_apply_set_deleted(actx, &selected, true, NULL, NULL);
+  ARRAY_FREE(&selected);
+  attach_finish_deleted(actx, false);
+  TEST_CHECK(!group.deleted && !nested.deleted && !leaf.deleted);
+  TEST_CHECK(!e.attach_del && !e.changed);
 
   mutt_actx_free(&actx);
   expando_free(&exp);

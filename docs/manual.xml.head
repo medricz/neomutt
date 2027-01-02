@@ -11050,6 +11050,12 @@ macro index ,a "&lt;save-message&gt;=archive&lt;Enter&gt;&lt;enter-command&gt;ec
           in detail).
         </para>
         <para>
+          Attachment deletions are marked until the mailbox is synced. Use
+          <literal>&lt;quit&gt;</literal> (default: <quote>q</quote>) to keep
+          changes to deletion marks, or <literal>&lt;exit&gt;</literal>
+          (default: <quote>x</quote>) to discard changes made in this visit.
+        </para>
+        <para>
           Finally, you can apply the usual message-related functions (like
           <link linkend="resend-message"><literal>&lt;resend-message&gt;</literal></link>,
           and the

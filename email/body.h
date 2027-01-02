@@ -86,6 +86,7 @@ struct Body
 
   bool attach_qualifies : 1;      ///< This attachment should be counted
   bool deleted          : 1;      ///< Attachment marked for deletion
+  bool deleted_initial  : 1;      ///< Deletion state on entering the attachment dialog
   bool nowrap           : 1;      ///< Do not wrap the output in the pager
   bool tagged           : 1;      ///< This attachment is tagged
   signed short attach_count;      ///< Number of attachments

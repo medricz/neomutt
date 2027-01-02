@@ -109,6 +109,8 @@ static const struct MenuFuncOp OpAttach[] = { /* map: attach */
  */
 static const struct MenuOpSeq AttachDefaultBindings[] = { /* map: attach */
   { OP_ATT_DELETE_ATTACHMENT,              "d" },
+  { OP_GDL_EXIT,                           "x" },
+  { OP_GDL_QUIT,                           "q" },
   { OP_ATS_DISPLAY_ATTACHMENT_DEFAULT,     "<KeypadEnter>" },
   { OP_ATS_DISPLAY_ATTACHMENT_DEFAULT,     "\n" },             // <Enter>
   { OP_ATS_DISPLAY_ATTACHMENT_DEFAULT,     "\r" },             // <Return>
@@ -684,7 +686,49 @@ static int op_compose_to_sender(struct AttachFunctionData *fdata, const struct K
 }
 
 /**
- * op_quit - Save changes and exit this dialog - Implements ::attach_function_t - @ingroup attach_function_api
+ * attach_snapshot_deleted - Save the deletion state when entering the dialog
+ * @param actx Attachment context
+ */
+void attach_snapshot_deleted(struct AttachCtx *actx)
+{
+  for (int i = 0; i < actx->idxlen; i++)
+  {
+    struct Body *body = actx->idx[i]->body;
+    if (body)
+      body->deleted_initial = body->deleted;
+  }
+}
+
+/**
+ * attach_finish_deleted - Commit or discard changes to attachment deletion flags
+ * @param actx   Attachment context
+ * @param commit True to commit, false to restore the initial state
+ */
+void attach_finish_deleted(struct AttachCtx *actx, bool commit)
+{
+  bool deleted = false;
+  for (int i = 0; i < actx->idxlen; i++)
+  {
+    struct Body *body = actx->idx[i]->body;
+    if (!body)
+      continue;
+
+    if (!commit)
+      body->deleted = body->deleted_initial;
+    else if (body->deleted)
+      deleted = true;
+  }
+
+  if (commit)
+  {
+    actx->email->attach_del = deleted;
+    if (deleted)
+      actx->email->changed = true;
+  }
+}
+
+/**
+ * op_quit - Commit or discard deletion changes and exit - Implements ::attach_function_t - @ingroup attach_function_api
  *
  * This function handles:
  * - OP_GDL_EXIT
@@ -693,18 +737,7 @@ static int op_compose_to_sender(struct AttachFunctionData *fdata, const struct K
 static int op_quit(struct AttachFunctionData *fdata, const struct KeyEvent *event)
 {
   struct AttachPrivateData *priv = fdata->priv;
-  priv->actx->email->attach_del = false;
-  for (int i = 0; i < priv->actx->idxlen; i++)
-  {
-    if (priv->actx->idx[i]->body && priv->actx->idx[i]->body->deleted)
-    {
-      priv->actx->email->attach_del = true;
-      break;
-    }
-  }
-  if (priv->actx->email->attach_del)
-    priv->actx->email->changed = true;
-
+  attach_finish_deleted(priv->actx, event->op == OP_GDL_QUIT);
   mutt_actx_free(&priv->actx);
   return FR_DONE;
 }

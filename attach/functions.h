@@ -66,6 +66,8 @@ struct AttachFunction
 int attach_function_dispatcher(struct MuttWindow *win, const struct KeyEvent *event);
 void attach_apply_set_deleted(struct AttachCtx *actx, struct AttachPtrArray *apa,
                               bool deleted, int *num_changed, int *num_blocked);
+void attach_snapshot_deleted(struct AttachCtx *actx);
+void attach_finish_deleted(struct AttachCtx *actx, bool commit);
 int attach_resolve_index(struct AttachCtx *actx, struct AttachPtrArray *apa,
                          int index, int count, bool deleting);
 

@@ -91,6 +91,7 @@
 /// Help Bar for the Attachment selection dialog
 static const struct Mapping AttachmentHelp[] = {
   // clang-format off
+  { N_("Quit"),  OP_GDL_QUIT },
   { N_("Exit"),  OP_GDL_EXIT },
   { N_("Save"),  OP_ATS_SAVE_ATTACHMENT },
   { N_("Pipe"),  OP_GEN_PIPE_ENTRY },
@@ -230,6 +231,7 @@ void dlg_attach(struct ConfigSubset *sub, struct MailboxView *mv,
   actx->email = e;
   actx->fp_root = fp;
   mutt_update_recvattach_menu(actx, menu, true);
+  attach_snapshot_deleted(actx);
 
   struct AttachPrivateData *priv = attach_private_data_new();
   priv->menu = menu;
